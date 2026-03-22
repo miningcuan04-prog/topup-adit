@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Up & PPOB</title>
+
+<style>
+body {
+    background:#0f172a;
+    color:#fff;
+    font-family:sans-serif;
+    margin:0;
+}
+
+.container {
+    max-width:500px;
+    margin:auto;
+    padding:15px;
+}
+
+h2 { text-align:center; }
+
+.tab {
+    display:flex;
+    gap:5px;
+    margin-bottom:10px;
+}
+
+.tab button {
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#1e293b;
+    color:#fff;
+}
+
+.tab button.active {
+    background:#22c55e;
+    color:#000;
+}
+
+.tabcontent { display:none; }
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+.card {
+    background:#1e293b;
+    padding:12px;
+    border-radius:10px;
+    text-align:center;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.card:hover {
+    transform:scale(1.05);
+    background:#22c55e;
+    color:#000;
+}
+
+.price {
+    color:#facc15;
+    font-weight:bold;
+}
+
+input {
+    width:100%;
+    padding:12px;
+    margin:5px 0;
+    border:none;
+    border-radius:8px;
+}
+
+.notice {
+    background:#7f1d1d;
+    padding:10px;
+    border-radius:8px;
+    font-size:12px;
+}
+
+.loading {
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:#000a;
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+
+.loading div {
+    background:#fff;
+    color:#000;
+    padding:15px;
+    border-radius:10px;
+}
+
+.cs button {
+    background:#25D366;
+    border:none;
+    padding:10px;
+    border-radius:8px;
+    color:#fff;
+    width:100%;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🔥 Top Up & PPOB</h2>
+
+<div class="tab">
+<button onclick="openTab(event,'ml')" class="active">ML</button>
+<button onclick="openTab(event,'ff')">FF</button>
+<button onclick="openTab(event,'pulsa')">Pulsa</button>
+<button onclick="openTab(event,'pln')">PLN</button>
+</div>
+
+<!-- ML -->
+<div id="ml" class="tabcontent" style="display:block">
+<input id="ml_id" placeholder="ID Player">
+<input id="ml_zone" placeholder="Server">
+<div class="notice">Pastikan ID benar</div>
+
+<div class="grid">
+<div class="card" onclick="orderML('https://linkml1')">5 DM<br><span class="price">Rp2.500</span></div>
+<div class="card" onclick="orderML('https://linkml2')">12 DM<br><span class="price">Rp5.000</span></div>
+</div>
+</div>
+
+<!-- FF -->
+<div id="ff" class="tabcontent">
+<input id="ff_id" placeholder="ID Free Fire">
+<div class="grid">
+<div class="card" onclick="orderFF('https://linkff1')">70 DM<br><span class="price">Rp10.000</span></div>
+<div class="card" onclick="orderFF('https://linkff2')">140 DM<br><span class="price">Rp20.000</span></div>
+</div>
+</div>
+
+<!-- Pulsa -->
+<div id="pulsa" class="tabcontent">
+<input id="pulsa_no" placeholder="Nomor HP">
+<div id="operator" style="color:#22c55e;"></div>
+
+<div class="grid">
+
+<div class="card tsel" onclick="orderPulsa('https://linktsel1')">10K TSEL<br><span class="price">Rp11.000</span></div>
+<div class="card tsel" onclick="orderPulsa('https://linktsel2')">20K TSEL<br><span class="price">Rp21.000</span></div>
+
+<div class="card isat" onclick="orderPulsa('https://linkisat1')">10K ISAT<br><span class="price">Rp11.000</span></div>
+<div class="card isat" onclick="orderPulsa('https://linkisat2')">20K ISAT<br><span class="price">Rp21.000</span></div>
+
+<div class="card xl" onclick="orderPulsa('https://linkxl1')">10K XL<br><span class="price">Rp11.000</span></div>
+<div class="card xl" onclick="orderPulsa('https://linkxl2')">20K XL<br><span class="price">Rp21.000</span></div>
+
+</div>
+</div>
+
+<!-- PLN -->
+<div id="pln" class="tabcontent">
+<input id="pln_id" placeholder="ID PLN">
+<div class="grid">
+<div class="card" onclick="orderPLN('https://linkpln1')">20K<br><span class="price">Rp21.000</span></div>
+<div class="card" onclick="orderPLN('https://linkpln2')">50K<br><span class="price">Rp51.000</span></div>
+</div>
+</div>
+
+<div class="cs">
+<button onclick="waCS()">💬 Hubungi CS</button>
+</div>
+
+</div>
+
+<div class="loading" id="loading"><div>Memproses...</div></div>
+
+<script>
+
+let noWA = "628xxxxxxxxxx";
+
+// TAB
+function openTab(evt, tabName){
+    document.querySelectorAll(".tabcontent").forEach(x=>x.style.display="none");
+    document.querySelectorAll(".tab button").forEach(x=>x.classList.remove("active"));
+    document.getElementById(tabName).style.display="block";
+    evt.currentTarget.classList.add("active");
+}
+
+// LOADING
+function showLoading(){
+    document.getElementById("loading").style.display="flex";
+}
+
+// ORDER
+function orderML(link){
+    let id = ml_id.value, zone = ml_zone.value;
+    if(!id || !zone) return alert("Isi ID & Server");
+    showLoading();
+    setTimeout(()=> window.location.href = link + "?catatan=" + id + "(" + zone + ")",800);
+}
+
+function orderFF(link){
+    let id = ff_id.value;
+    if(!id) return alert("Isi ID FF");
+    showLoading();
+    setTimeout(()=> window.location.href = link + "?catatan=" + id,800);
+}
+
+function orderPulsa(link){
+    let no = pulsa_no.value;
+    if(!no) return alert("Isi nomor HP");
+    showLoading();
+    setTimeout(()=> window.location.href = link + "?catatan=" + no,800);
+}
+
+function orderPLN(link){
+    let id = pln_id.value;
+    if(!id) return alert("Isi ID PLN");
+    showLoading();
+    setTimeout(()=> window.location.href = link + "?catatan=" + id,800);
+}
+
+// WA
+function waCS(){
+    window.location.href = `https://wa.me/${noWA}`;
+}
+
+// DETEKSI OPERATOR
+pulsa_no.addEventListener("input", function(){
+    let nomor = this.value;
+    let op = "";
+
+    if(nomor.startsWith("081")||nomor.startsWith("082")||nomor.startsWith("085")){
+        op="Telkomsel"; filter("tsel");
+    }
+    else if(nomor.startsWith("0855")||nomor.startsWith("0856")||nomor.startsWith("0857")){
+        op="Indosat"; filter("isat");
+    }
+    else if(nomor.startsWith("0877")||nomor.startsWith("0878")){
+        op="XL"; filter("xl");
+    }
+    else{
+        op="Tidak diketahui"; showAll();
+    }
+
+    operator.innerHTML="Operator: "+op;
+});
+
+function filter(cls){
+    document.querySelectorAll(".card").forEach(x=>x.style.display="none");
+    document.querySelectorAll("."+cls).forEach(x=>x.style.display="block");
+}
+
+function showAll(){
+    document.querySelectorAll(".card").forEach(x=>x.style.display="block");
+}
+
+</script>
+
+</body>
+</html>
